@@ -34,3 +34,24 @@ class IsCommentOwnerOrReadOnly(BasePermission):
             return True
 
         return obj.user == request.user
+
+
+
+from rest_framework.permissions import BasePermission
+
+
+class IsAuthenticatedOrReadOnly(BasePermission):
+
+    def has_permission(self, request, view):
+
+       
+        if request.method in [
+            "GET",
+            "HEAD",
+            "OPTIONS"
+        ]:
+            return True
+
+        
+        return request.user and request.user.is_authenticated
+

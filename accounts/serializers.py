@@ -69,6 +69,7 @@ class LoginSerializer(serializers.Serializer):
         refresh = RefreshToken.for_user(user)
         return {
             "message": "Login successful",
+            "status": status.HTTP_200_OK,
             "user": {
                 "id": user.id,
                 "username": user.username,
@@ -172,8 +173,6 @@ class PasswordChangeSerializer(serializers.Serializer):
         return user
 
 
-from rest_framework_simplejwt.exceptions import TokenError
-
 
 class LogoutSerializer(serializers.Serializer):
 
@@ -212,8 +211,7 @@ class FollowSerializer(serializers.Serializer):
         if user == request.user:
 
             raise ValidationError({
-                "msg":
-                "O'zingizni follow qila olmaysiz"
+                "msg":"O'zingizni follow qila olmaysiz"
             })
 
 

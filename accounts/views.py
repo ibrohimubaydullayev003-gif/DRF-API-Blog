@@ -6,6 +6,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from .serializers import SignUpSerializer, LoginSerializer, ProfileSerializer, ProfileUpdateSerializer, PasswordChangeSerializer, LogoutSerializer
 from .permissions import AllowAnyCustom
 from .serializers import FollowSerializer, UnFollowSerializer
+
 class SignUpAPIView(APIView):
     permission_classes = [AllowAnyCustom]
     def post(self, request):

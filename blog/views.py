@@ -3,7 +3,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
-from .permissions import IsOwnerOrReadOnly,IsCommentOwnerOrReadOnly
+from .permissions import IsOwnerOrReadOnly,IsCommentOwnerOrReadOnly, IsAuthenticatedOrReadOnly
 from .models import Category,Post,Comment,Like
 from .serializers import CategorySerializer,PostSerializer,CommentSerializer,LikeSerializer
 from rest_framework.pagination import PageNumberPagination
@@ -19,17 +19,21 @@ class CustomPagination(PageNumberPagination):
 
 class PostListCreateAPIView(APIView):
 
+    permission_classes = [IsAuthenticatedOrReadOnly]
     def get(self, request):
 
         posts = Post.objects.select_related("author","category").annotate(likes_count=Count("likes"),comments_count=Count("comments"))
+        
         search = request.GET.get("search")
 
         if search:
             posts = posts.filter(Q(title__icontains=search) | Q(content__icontains=search))
+
         category = request.GET.get("category")
 
         if category:
             posts = posts.filter(category__id=category)
+
         created_at = request.GET.get("created_at")
 
         if created_at:
@@ -37,6 +41,7 @@ class PostListCreateAPIView(APIView):
             posts = posts.filter(created_at__date=created_at)
 
         ordering = request.GET.get("ordering")
+
         if ordering in ["title","-title","created_at","-created_at"]:
             posts = posts.order_by(ordering)
         paginator = CustomPagination()
@@ -70,7 +75,7 @@ class PostListCreateAPIView(APIView):
 
 
 class PostDetailAPIView(APIView):
-
+    permission_classes = [IsOwnerOrReadOnly]
 
     def get_object(self, pk):
 
@@ -91,19 +96,18 @@ class PostDetailAPIView(APIView):
 
 
     def put(self, request, pk):
+
         post = self.get_object(pk)
-        if post.author != request.user:
-            return Response({
-                    "msg":"Faqat owner update qila oladi",
-                    "status": status.HTTP_403_FORBIDDEN
-                })
 
-
+        self.check_object_permissions(request,post)
         serializer = PostSerializer(post,data=request.data,partial=True,context={"request":request})
 
 
         serializer.is_valid(raise_exception=True)
+
+
         serializer.save()
+
 
         return Response({
             "msg":"Post yangilandi",
@@ -115,22 +119,15 @@ class PostDetailAPIView(APIView):
 
 
     def delete(self, request, pk):
+
         post = self.get_object(pk)
-        if post.author != request.user:
-
-            return Response({
-                    "msg":"Faqat owner delete qila oladi",
-                    "status": status.HTTP_403_FORBIDDEN
-                })
-
-
+        self.check_object_permissions(request,post)
         post.delete()
-
-
         return Response({
-                "msg":"Post o'chirildi",
-                "status": status.HTTP_204_NO_CONTENT
-            })
+            "msg":"Post o'chirildi",
+            "status":status.HTTP_204_NO_CONTENT
+
+        })
 
 
 

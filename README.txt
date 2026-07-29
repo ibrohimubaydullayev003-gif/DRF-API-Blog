@@ -174,3 +174,9 @@ Future improvements:
 - Automated tests
 - Docker support
 - Deployment
+
+
+
+
+
+Postman: https://documenter.getpostman.com/view/56010445/2sBY4SMeb1
