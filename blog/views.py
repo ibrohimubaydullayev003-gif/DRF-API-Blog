@@ -22,33 +22,39 @@ class PostListCreateAPIView(APIView):
     permission_classes = [IsAuthenticatedOrReadOnly]
     def get(self, request):
 
-        posts = Post.objects.select_related("author","category").annotate(likes_count=Count("likes"),comments_count=Count("comments"))
-        
+        posts = Post.objects.all()
+
         search = request.GET.get("search")
 
         if search:
             posts = posts.filter(Q(title__icontains=search) | Q(content__icontains=search))
 
+
         category = request.GET.get("category")
 
         if category:
-            posts = posts.filter(category__id=category)
+            posts = posts.filter(category_id=category)
+
 
         created_at = request.GET.get("created_at")
 
         if created_at:
-
             posts = posts.filter(created_at__date=created_at)
+
 
         ordering = request.GET.get("ordering")
 
-        if ordering in ["title","-title","created_at","-created_at"]:
+        if ordering:
             posts = posts.order_by(ordering)
+
+
         paginator = CustomPagination()
 
         page = paginator.paginate_queryset(posts,request)
 
-        serializer = PostSerializer(page, many=True)
+
+        serializer = PostSerializer(page,many=True)
+
 
         return paginator.get_paginated_response(
             serializer.data

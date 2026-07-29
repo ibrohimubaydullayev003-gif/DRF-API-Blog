@@ -28,6 +28,7 @@ class LoginAPIView(APIView):
 class ProfileAPIView(APIView):
 
     permission_classes = [IsAuthenticated]
+    
     def get(self, request):
         serializer = ProfileSerializer(request.user)
 
