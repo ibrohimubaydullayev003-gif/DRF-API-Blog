@@ -10,6 +10,8 @@ urlpatterns = [
     path('password-change/', PasswordChangeAPIView.as_view()),
     path('token-refresh/', TokenRefreshView.as_view()),
     path('logout/', LogoutAPIView.as_view()),
+    path("follow/",FollowAPIView.as_view()),
+    path("unfollow/",UnFollowAPIView.as_view()),
 
 
 ]

@@ -187,3 +187,77 @@ class LogoutSerializer(serializers.Serializer):
             raise ValidationError({
                 "msg":"Token yaroqsiz"
             })
+
+
+
+
+
+class FollowSerializer(serializers.Serializer):
+    user_id = serializers.UUIDField()
+
+    def validate(self, attrs):
+        request = self.context["request"]
+        user_id = attrs.get("user_id")
+
+        try:
+            user = User.objects.get(id=user_id)
+
+        except User.DoesNotExist:
+
+            raise ValidationError({
+                "msg":"User topilmadi"
+            })
+
+
+        if user == request.user:
+
+            raise ValidationError({
+                "msg":
+                "O'zingizni follow qila olmaysiz"
+            })
+
+
+        attrs["user"] = user
+
+        return attrs
+
+    def save(self):
+        request = self.context["request"]
+        user = self.validated_data["user"]
+        request.user.following.add(user)
+
+
+        return user
+
+
+
+class UnFollowSerializer(serializers.Serializer):
+
+    user_id = serializers.UUIDField()
+
+
+    def validate(self, attrs):
+        request = self.context["request"]
+        user_id = attrs["user_id"]
+
+        try:
+
+            user = User.objects.get(id=user_id)
+
+        except User.DoesNotExist:
+            raise ValidationError({
+                "msg":"User topilmadi"
+            })
+
+        attrs["user"] = user
+        return attrs
+
+
+
+    def save(self):
+        request = self.context["request"]
+        user = self.validated_data["user"]
+
+        request.user.following.remove(user)
+
+        return user

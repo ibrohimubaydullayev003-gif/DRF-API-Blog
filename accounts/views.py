@@ -5,7 +5,7 @@ from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 from .serializers import SignUpSerializer, LoginSerializer, ProfileSerializer, ProfileUpdateSerializer, PasswordChangeSerializer, LogoutSerializer
 from .permissions import AllowAnyCustom
-
+from .serializers import FollowSerializer, UnFollowSerializer
 class SignUpAPIView(APIView):
     permission_classes = [AllowAnyCustom]
     def post(self, request):
@@ -94,4 +94,46 @@ class LogoutAPIView(APIView):
         return Response({
             "msg": "Tizimdan muvaffaqiyatli chiqildi (Logout successful)",
             "status": status.HTTP_200_OK
+        })
+
+
+
+
+
+class FollowAPIView(APIView):
+
+    permission_classes = [ IsAuthenticated]
+
+
+    def post(self,request):
+
+        serializer = FollowSerializer(data=request.data,context={ "request":request})
+
+
+        serializer.is_valid(raise_exception=True)
+
+        serializer.save()
+
+        return Response({
+            "msg":"User follow qilindi",
+            "status":status.HTTP_200_OK
+        })
+
+
+
+class UnFollowAPIView(APIView):
+
+    permission_classes = [IsAuthenticated]
+    def post(self,request):
+
+        serializer = UnFollowSerializer(data=request.data,context={"request":request})
+
+        serializer.is_valid(raise_exception=True)
+
+        serializer.save()
+
+        return Response({
+            "msg":"User unfollow qilindi",
+            "status":status.HTTP_200_OK
+
         })

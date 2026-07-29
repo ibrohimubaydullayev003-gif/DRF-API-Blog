@@ -35,28 +35,16 @@ class CategorySerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
 
         instance.name = validated_data.get("name",instance.name)
-
         instance.save()
-
         return instance
 
 class PostSerializer(serializers.ModelSerializer):
 
-    author = serializers.CharField(
-        source="author.username",
-        read_only=True
-    )
-
+    author = serializers.CharField(source="author.username",read_only=True)
     category = serializers.StringRelatedField(read_only=True)
 
-    category_id = serializers.PrimaryKeyRelatedField(
-        queryset=Category.objects.all(),
-        source="category",
-        write_only=True
-    )
-
+    category_id = serializers.PrimaryKeyRelatedField(queryset=Category.objects.all(),source="category",write_only=True)
     like_count = serializers.SerializerMethodField()
-
     comment_count = serializers.SerializerMethodField()
 
 
@@ -111,17 +99,12 @@ class PostSerializer(serializers.ModelSerializer):
 
 class CommentSerializer(serializers.ModelSerializer):
 
-    user = serializers.CharField(
-        source="user.username",
-        read_only=True
-    )
+    user = serializers.CharField(source="user.username",read_only=True)
 
     class Meta:
 
         model = Comment
-
         fields = ["id","text","user","post","created_at"]
-
         read_only_fields = [ "created_at"]
 
 
